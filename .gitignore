@@ -1,0 +1,43 @@
+# ── ROS 2 / colcon artifacts ───────────────────────────────────────────────
+build/
+install/
+log/
+
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.python-version
+
+# ── Pico SDK / firmware build outputs ──────────────────────────────────────
+*.uf2
+*.elf
+*.bin
+*.hex
+*.map
+
+# ── Editors / IDE state ────────────────────────────────────────────────────
+# VS Code's C/C++ "browse" database grows past 1 GB here, never commit it.
+.vscode/
+!.vscode/*.json
+**/browse.vc.db*
+*.vc.db
+*.vc.db.lock
+__pycache__
+
+# ── Backups, archives and binary documents ─────────────────────────────────
+# Large model/package snapshots and office documents are not source code.
+*.zip
+*.odt
+*.docx
+*.pdf
+*.gv
+*.bag
+*.db3
+
+# ── OS noise ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*~

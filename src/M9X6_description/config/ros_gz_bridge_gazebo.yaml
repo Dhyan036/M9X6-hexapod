@@ -1,0 +1,143 @@
+# ros_gz_bridge_gazebo.yaml
+# ==========================
+# Bridges ROS ↔ Gazebo topics for M9X6 hexapod.
+#
+# IMPORTANT: Gz topic names must match the custom <topic> element in each
+# JointPositionController plugin inside M9X6.gazebo.
+# The plugins use: <topic>/M9X6/<joint>/cmd_pos</topic>
+#
+# Flow:
+#   hexapod_ik_node → /joint_states → joint_cmd_relay
+#   → /M9X6/<joint>/cmd_pos (ROS Float64)
+#   → ros_gz_bridge → /M9X6/<joint>/cmd_pos (Gz Double)
+#   → JointPositionController plugin → joint moves
+
+# ── Sim Time: Gz → ROS ───────────────────────────────────────────────────────
+# Bridges Gazebo's /clock so ROS nodes with use_sim_time=True sync properly
+- ros_topic_name: "/clock"
+  gz_topic_name:  "/clock"
+  ros_type_name:  "rosgraph_msgs/msg/Clock"
+  gz_type_name:   "gz.msgs.Clock"
+  direction:      GZ_TO_ROS
+
+# Simulated lidar scan.
+- ros_topic_name: "/scan"
+  gz_topic_name:  "/scan"
+  ros_type_name:  "sensor_msgs/msg/LaserScan"
+  gz_type_name:   "gz.msgs.LaserScan"
+  direction:      GZ_TO_ROS
+
+# Gazebo odometry and odom -> base_link transform.
+- ros_topic_name: "/odom"
+  gz_topic_name:  "/model/M9X6/odometry"
+  ros_type_name:  "nav_msgs/msg/Odometry"
+  gz_type_name:   "gz.msgs.Odometry"
+  direction:      GZ_TO_ROS
+- ros_topic_name: "/tf"
+  gz_topic_name:  "/model/M9X6/pose"
+  ros_type_name:  "tf2_msgs/msg/TFMessage"
+  gz_type_name:   "gz.msgs.Pose_V"
+  direction:      GZ_TO_ROS
+
+# ── Joint position COMMANDS: ROS Float64 → Gz Double ──────────────────────────
+# Leg 1
+- ros_topic_name: "/M9X6/hip_joint1/cmd_pos"
+  gz_topic_name:  "/M9X6/hip_joint1/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/femur_joint1/cmd_pos"
+  gz_topic_name:  "/M9X6/femur_joint1/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/foot_joint1/cmd_pos"
+  gz_topic_name:  "/M9X6/foot_joint1/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+
+# Leg 2
+- ros_topic_name: "/M9X6/hip_joint2/cmd_pos"
+  gz_topic_name:  "/M9X6/hip_joint2/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/femur_joint2/cmd_pos"
+  gz_topic_name:  "/M9X6/femur_joint2/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/foot_joint2/cmd_pos"
+  gz_topic_name:  "/M9X6/foot_joint2/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+
+# Leg 3
+- ros_topic_name: "/M9X6/hip_joint3/cmd_pos"
+  gz_topic_name:  "/M9X6/hip_joint3/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/femur_joint3/cmd_pos"
+  gz_topic_name:  "/M9X6/femur_joint3/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/foot_joint3/cmd_pos"
+  gz_topic_name:  "/M9X6/foot_joint3/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+
+# Leg 4
+- ros_topic_name: "/M9X6/hip_joint4/cmd_pos"
+  gz_topic_name:  "/M9X6/hip_joint4/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/femur_joint4/cmd_pos"
+  gz_topic_name:  "/M9X6/femur_joint4/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/foot_joint4/cmd_pos"
+  gz_topic_name:  "/M9X6/foot_joint4/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+
+# Leg 5
+- ros_topic_name: "/M9X6/hip_joint5/cmd_pos"
+  gz_topic_name:  "/M9X6/hip_joint5/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/femur_joint5/cmd_pos"
+  gz_topic_name:  "/M9X6/femur_joint5/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/foot_joint5/cmd_pos"
+  gz_topic_name:  "/M9X6/foot_joint5/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+
+# Leg 6
+- ros_topic_name: "/M9X6/hip_joint6/cmd_pos"
+  gz_topic_name:  "/M9X6/hip_joint6/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/femur_joint6/cmd_pos"
+  gz_topic_name:  "/M9X6/femur_joint6/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ
+- ros_topic_name: "/M9X6/foot_joint6/cmd_pos"
+  gz_topic_name:  "/M9X6/foot_joint6/cmd_pos"
+  ros_type_name:  "std_msgs/msg/Float64"
+  gz_type_name:   "gz.msgs.Double"
+  direction:      ROS_TO_GZ

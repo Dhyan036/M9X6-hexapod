@@ -1,0 +1,45 @@
+# adc_feedback.yaml
+# -----------------
+# Maps each of the 18 servo joints to its feedback potentiometer on the
+# ADS1115 ADC stack (5× ADS1115 at 0x48 behind TCA9548A channels 0-4 →
+# 20 analog channels: tca0.ain0..ain3, tca1.ain0.., ... tca4.ain3).
+#
+# Each joint needs:
+#   tca   : TCA9548A channel (0-4) the pot's ADS1115 sits behind
+#   ain   : ADS1115 input (0-3) the pot wiper is wired to
+#   cal   : >= 2 (deg, raw) points → the bridge linearly interpolates
+#           raw ADC → servo degrees and publishes it on /joint_feedback
+#           (handles inverted pots automatically).
+#
+# Edit this via the servo GUI 📡 "ADC pot feedback" panel — no need to
+# touch this file by hand. Unmapped joints simply publish NaN (the GUI
+# falls back to the commanded echo for display).
+# ── Pot wiring (user-confirmed) ──────────────────────────────────────────────
+# ADS1 (tca 0): leg1 coxa/femur/tibia, leg2 coxa
+# ADS2 (tca 1): leg2 femur/tibia,      leg3 coxa/femur
+# ADS3 (tca 2): leg3 tibia,            leg4 coxa/femur/tibia
+# ADS4 (tca 3): leg5 coxa/femur/tibia, leg6 coxa
+# ADS5 (tca 4): leg6 femur/tibia
+#
+# ⚠ Within each ADS, the joint order is assumed to be ain0..ain3 in the
+#   order listed above. Verify in the GUI 📡 panel: jog a joint and check
+#   the row that lights up is the right (tca, ain). Fix from the GUI if not.
+joints:
+  - {leg: 1, joint: coxa,  tca: 0, ain: 0, cal: []}
+  - {leg: 1, joint: femur, tca: 0, ain: 1, cal: []}
+  - {leg: 1, joint: tibia, tca: 0, ain: 2, cal: []}
+  - {leg: 2, joint: coxa,  tca: 0, ain: 3, cal: []}
+  - {leg: 2, joint: femur, tca: 1, ain: 0, cal: []}
+  - {leg: 2, joint: tibia, tca: 1, ain: 1, cal: []}
+  - {leg: 3, joint: coxa,  tca: 1, ain: 2, cal: []}
+  - {leg: 3, joint: femur, tca: 1, ain: 3, cal: []}
+  - {leg: 3, joint: tibia, tca: 2, ain: 0, cal: []}
+  - {leg: 4, joint: coxa,  tca: 2, ain: 1, cal: []}
+  - {leg: 4, joint: femur, tca: 2, ain: 2, cal: []}
+  - {leg: 4, joint: tibia, tca: 2, ain: 3, cal: []}
+  - {leg: 5, joint: coxa,  tca: 3, ain: 0, cal: []}
+  - {leg: 5, joint: femur, tca: 3, ain: 1, cal: []}
+  - {leg: 5, joint: tibia, tca: 3, ain: 2, cal: []}
+  - {leg: 6, joint: coxa,  tca: 3, ain: 3, cal: []}
+  - {leg: 6, joint: femur, tca: 4, ain: 0, cal: []}
+  - {leg: 6, joint: tibia, tca: 4, ain: 1, cal: []}

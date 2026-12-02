@@ -1,0 +1,523 @@
+<?xml version="1.0" ?>
+<robot name="M9X6" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:include filename="$(find M9X6_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find M9X6_description)/urdf/M9X6.ros2control" />
+<xacro:include filename="$(find M9X6_description)/urdf/M9X6.gazebo" />
+
+<!-- ── Macro: box collision (Gazebo Sim dartsim doesn't support mesh collisions) ── -->
+<xacro:macro name="simple_collision" params="x y z sx sy sz">
+  <collision>
+    <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+    <geometry>
+      <box size="${sx} ${sy} ${sz}"/>
+    </geometry>
+  </collision>
+</xacro:macro>
+
+<!-- ── Macro: spherical foot collision for smooth contact without corner chatter ── -->
+<xacro:macro name="foot_collision" params="x y z radius">
+  <collision>
+    <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+    <geometry>
+      <sphere radius="${radius}"/>
+    </geometry>
+  </collision>
+</xacro:macro>
+
+<link name="base_link">
+  <inertial>
+    <origin xyz="-2.3026030220722164e-05 2.4360630834682845e-05 0.0010221930113648089" rpy="0 0 0"/>
+    <mass value="8.0"/>
+    <inertia ixx="0.03411" iyy="0.03408" izz="0.06434" ixy="5e-06" iyz="2e-06" ixz="-1e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- base_link collision: CYLINDER instead of box.
+       A 0.25x0.25 box has corners at radius sqrt(0.125^2+0.125^2) ≈ 0.177 m —
+       6cm PAST the hip mount radius (0.1174 m) — so legs sweep into an invisible
+       box corner during gait → hard separating impulse → "climbs and flips".
+       Cylinder radius 0.11 sits just inside the 0.1174 m leg-mount radius.
+       Centered at z=-0.005 so belly bottom (-0.03) matches the old box;
+       top face now at +0.02, well clear of the hips at +0.0306. -->
+  <collision>
+    <origin xyz="0 0 -0.005" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.11" length="0.05"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="coxa_1">
+  <inertial>
+    <origin xyz="0.037121731486946946 0.006464601518021634 -0.02456425966474364" rpy="0 0 0"/>
+    <mass value="0.4470555559641537"/>
+    <inertia ixx="0.000169" iyy="0.000221" izz="0.00017" ixy="-2.1e-05" iyz="-3e-06" ixz="-4e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.117445 1.5e-05 -0.0306" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/coxa_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Coxa collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="femur_1">
+  <inertial>
+    <origin xyz="0.004730638309094426 0.02687774321552293 0.03991427657263211" rpy="0 0 0"/>
+    <mass value="0.10147326688775768"/>
+    <inertia ixx="0.000183" iyy="0.000137" izz="6.5e-05" ixy="1e-06" iyz="-0.0" ixz="-5e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.162428 0.017415 0.003388" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/femur_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Femur collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="tibia_1">
+  <inertial>
+    <origin xyz="0.014516529047535753 0.026824632230169593 -0.019764453936152858" rpy="0 0 0"/>
+    <mass value="0.4603512955238455"/>
+    <inertia ixx="0.000525" iyy="0.000596" izz="0.00019" ixy="-3e-06" iyz="4e-06" ixz="0.000153"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.165918 0.017415 -0.076536" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/tibia_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Tibia main collision removed — overlaps with base_link at z=0 -->
+  <!-- Foot tip contact point: spherical collision for stable contact -->
+  <xacro:foot_collision x="0" y="0" z="-0.1195" radius="0.015"/>
+</link>
+
+<link name="coxa_12">
+  <inertial>
+    <origin xyz="0.024158884502368055 -0.028915915288615646 -0.02456425966474248" rpy="0 0 0"/>
+    <mass value="0.4470555559641537"/>
+    <inertia ixx="0.00019" iyy="0.0002" izz="0.00017" ixy="3.4e-05" iyz="2e-06" ixz="-5e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.05871 0.101718 -0.0306" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/coxa_12.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Coxa collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="femur_12">
+  <inertial>
+    <origin xyz="0.025641295168679606 0.009341744370068461 0.03991427657263298" rpy="0 0 0"/>
+    <mass value="0.10147326688775768"/>
+    <inertia ixx="0.000149" iyy="0.000171" izz="6.5e-05" ixy="-2e-05" iyz="4e-06" ixz="-3e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.066133 0.149374 0.003388" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/femur_12.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Femur collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="tibia_11">
+  <inertial>
+    <origin xyz="0.030489245075363713 0.0008399302400371456 -0.0197644539361551" rpy="0 0 0"/>
+    <mass value="0.4603512955238455"/>
+    <inertia ixx="0.000576" iyy="0.000546" izz="0.00019" ixy="3.2e-05" iyz="-0.000131" ixz="8e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.067877 0.152396 -0.076536" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/tibia_11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Tibia main collision removed — overlaps with base_link at z=0 -->
+  <!-- Foot tip contact point: spherical collision for stable contact -->
+  <xacro:foot_collision x="0" y="0" z="-0.1195" radius="0.015"/>
+</link>
+
+<link name="coxa_11">
+  <inertial>
+    <origin xyz="-0.012962846984581215 -0.035380516806637105 -0.02456425966474251" rpy="0 0 0"/>
+    <mass value="0.4470555559641537"/>
+    <inertia ixx="0.000227" iyy="0.000163" izz="0.00017" ixy="-1.2e-05" iyz="5e-06" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.058735 0.101703 -0.0306" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/coxa_11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Coxa collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="femur_11">
+  <inertial>
+    <origin xyz="0.020911656859582864 -0.01753499884545373 0.03991427657263299" rpy="0 0 0"/>
+    <mass value="0.10147326688775768"/>
+    <inertia ixx="0.000148" iyy="0.000172" izz="6.5e-05" ixy="1.9e-05" iyz="5e-06" ixz="2e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.096296 0.13196 0.003388" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/femur_11.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Femur collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="tibia_10">
+  <inertial>
+    <origin xyz="0.015971716027827543 -0.025983701990132307 -0.0197644539361551" rpy="0 0 0"/>
+    <mass value="0.4603512955238455"/>
+    <inertia ixx="0.000581" iyy="0.00054" izz="0.00019" ixy="-2.9e-05" iyz="-0.000135" ixz="-7.3e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.09804 0.134982 -0.076536" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/tibia_10.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Tibia main collision removed — overlaps with base_link at z=0 -->
+  <!-- Foot tip contact point: spherical collision for stable contact -->
+  <xacro:foot_collision x="0" y="0" z="-0.1195" radius="0.015"/>
+</link>
+
+<link name="coxa_10">
+  <inertial>
+    <origin xyz="-0.037121731486949416 -0.006464601518021693 -0.024564259664742516" rpy="0 0 0"/>
+    <mass value="0.4470555559641537"/>
+    <inertia ixx="0.000169" iyy="0.000221" izz="0.00017" ixy="-2.1e-05" iyz="3e-06" ixz="4e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.117445 -1.5e-05 -0.0306" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/coxa_10.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Coxa collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="femur_10">
+  <inertial>
+    <origin xyz="-0.0047306383090969795 -0.026877743215522526 0.03991427657263307" rpy="0 0 0"/>
+    <mass value="0.10147326688775768"/>
+    <inertia ixx="0.000183" iyy="0.000137" izz="6.5e-05" ixy="1e-06" iyz="0.0" ixz="5e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.162428 -0.017415 0.003388" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/femur_10.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Femur collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="tibia_9">
+  <inertial>
+    <origin xyz="-0.014516529047536308 -0.026824632230169565 -0.01976445393615503" rpy="0 0 0"/>
+    <mass value="0.4603512955238455"/>
+    <inertia ixx="0.000525" iyy="0.000596" izz="0.00019" ixy="-3e-06" iyz="-4e-06" ixz="-0.000153"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.165918 -0.017415 -0.076536" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/tibia_9.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Tibia main collision removed — overlaps with base_link at z=0 -->
+  <!-- Foot tip contact point: spherical collision for stable contact -->
+  <xacro:foot_collision x="0" y="0" z="-0.1195" radius="0.015"/>
+</link>
+
+<link name="coxa_9">
+  <inertial>
+    <origin xyz="-0.024158884502368166 0.028915915288615368 -0.024564259664742516" rpy="0 0 0"/>
+    <mass value="0.4470555559641537"/>
+    <inertia ixx="0.00019" iyy="0.0002" izz="0.00017" ixy="3.4e-05" iyz="-2e-06" ixz="5e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.05871 -0.101718 -0.0306" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/coxa_9.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Coxa collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="femur_9">
+  <inertial>
+    <origin xyz="-0.02564129516867987 -0.009341744370068628 0.03991427657263308" rpy="0 0 0"/>
+    <mass value="0.10147326688775768"/>
+    <inertia ixx="0.000149" iyy="0.000171" izz="6.5e-05" ixy="-2e-05" iyz="-4e-06" ixz="3e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.066133 -0.149374 0.003388" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/femur_9.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Femur collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="tibia_8">
+  <inertial>
+    <origin xyz="-0.03048924507536381 -0.0008399302400372011 -0.019764453936155134" rpy="0 0 0"/>
+    <mass value="0.4603512955238455"/>
+    <inertia ixx="0.000576" iyy="0.000546" izz="0.00019" ixy="3.2e-05" iyz="0.000131" ixz="-8e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.067877 -0.152396 -0.076536" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/tibia_8.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Tibia main collision removed — overlaps with base_link at z=0 -->
+  <!-- Foot tip contact point: spherical collision for stable contact -->
+  <xacro:foot_collision x="0" y="0" z="-0.1195" radius="0.015"/>
+</link>
+
+<link name="coxa_8">
+  <inertial>
+    <origin xyz="0.012962846984581299 0.035380516806637216 -0.02456425966474254" rpy="0 0 0"/>
+    <mass value="0.4470555559641537"/>
+    <inertia ixx="0.000227" iyy="0.000163" izz="0.00017" ixy="-1.2e-05" iyz="-5e-06" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.058735 -0.101703 -0.0306" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/coxa_8.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Coxa collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="femur_8">
+  <inertial>
+    <origin xyz="-0.020911656859583377 0.01753499884545412 0.0399142765726335" rpy="0 0 0"/>
+    <mass value="0.10147326688775768"/>
+    <inertia ixx="0.000148" iyy="0.000172" izz="6.5e-05" ixy="1.9e-05" iyz="-5e-06" ixz="-2e-06"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.096296 -0.13196 0.003388" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/femur_8.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Femur collision removed — overlaps with base_link at z=0 -->
+</link>
+
+<link name="tibia_7">
+  <inertial>
+    <origin xyz="-0.015971716027827848 0.02598370199013239 -0.019764453936154384" rpy="0 0 0"/>
+    <mass value="0.4603512955238455"/>
+    <inertia ixx="0.000581" iyy="0.00054" izz="0.00019" ixy="-2.9e-05" iyz="0.000135" ixz="7.3e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.09804 -0.134982 -0.076536" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/tibia_7.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Tibia main collision removed — overlaps with base_link at z=0 -->
+  <!-- Foot tip contact point: spherical collision for stable contact -->
+  <xacro:foot_collision x="0" y="0" z="-0.1195" radius="0.015"/>
+</link>
+
+<link name="lidar_1">
+  <inertial>
+    <origin xyz="0.0 3.2969792616401865e-18 0.017500000000000005" rpy="0 0 0"/>
+    <mass value="0.6767116239538556"/>
+    <inertia ixx="0.000202" iyy="0.000202" izz="0.000265" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0 -0.0 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find M9X6_description)/meshes/lidar_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <!-- Lidar collision removed — it protruded 3.25cm below base_link belly (z=-0.04 vs -0.0075)
+       causing a hidden center peg that lifts the robot during gait → flips -->
+</link>
+
+<joint name="hip_joint1" type="revolute">
+  <origin xyz="0.117445 -1.5e-05 0.0306" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="coxa_1"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+  <limit upper="1.570796" lower="-1.570796" effort="100" velocity="3"/>
+</joint>
+
+<joint name="femur_joint1" type="revolute">
+  <origin xyz="0.044983 -0.0174 -0.033988" rpy="0 0 0"/>
+  <parent link="coxa_1"/>
+  <child link="femur_1"/>
+  <axis xyz="-0.0 -1.0 -0.0"/>
+  <limit upper="0.523599" lower="-2.617994" effort="100" velocity="3"/>
+</joint>
+
+<joint name="foot_joint1" type="revolute">
+  <origin xyz="0.00349 0.0 0.079924" rpy="0 0 0"/>
+  <parent link="femur_1"/>
+  <child link="tibia_1"/>
+  <axis xyz="-0.0 -1.0 -0.0"/>
+  <limit upper="3.054326" lower="-0.087266" effort="100" velocity="3"/>
+</joint>
+
+<joint name="hip_joint2" type="revolute">
+  <origin xyz="0.05871 -0.101718 0.0306" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="coxa_12"/>
+  <axis xyz="-0.0 0.0 1.0"/>
+  <limit upper="1.570796" lower="-1.570796" effort="100" velocity="3"/>
+</joint>
+
+<joint name="femur_joint2" type="revolute">
+  <origin xyz="0.007423 -0.047656 -0.033988" rpy="0 0 0"/>
+  <parent link="coxa_12"/>
+  <child link="femur_12"/>
+  <axis xyz="-0.866025 -0.5 -0.0"/>
+  <limit upper="0.523599" lower="-2.617994" effort="100" velocity="3"/>
+</joint>
+
+<joint name="foot_joint2" type="revolute">
+  <origin xyz="0.001744 -0.003022 0.079924" rpy="0 0 0"/>
+  <parent link="femur_12"/>
+  <child link="tibia_11"/>
+  <axis xyz="-0.866025 -0.5 -0.0"/>
+  <limit upper="3.054326" lower="-0.087266" effort="100" velocity="3"/>
+</joint>
+
+<joint name="hip_joint3" type="revolute">
+  <origin xyz="-0.058735 -0.101703 0.0306" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="coxa_11"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="1.570796" lower="-1.570796" effort="100" velocity="3"/>
+</joint>
+
+<joint name="femur_joint3" type="revolute">
+  <origin xyz="-0.037561 -0.030257 -0.033988" rpy="0 0 0"/>
+  <parent link="coxa_11"/>
+  <child link="femur_11"/>
+  <axis xyz="-0.866025 0.5 -0.0"/>
+  <limit upper="0.523599" lower="-2.617994" effort="100" velocity="3"/>
+</joint>
+
+<joint name="foot_joint3" type="revolute">
+  <origin xyz="-0.001744 -0.003022 0.079924" rpy="0 0 0"/>
+  <parent link="femur_11"/>
+  <child link="tibia_10"/>
+  <axis xyz="-0.866025 0.5 -0.0"/>
+  <limit upper="3.054326" lower="-0.087266" effort="100" velocity="3"/>
+</joint>
+
+<joint name="hip_joint4" type="revolute">
+  <origin xyz="-0.117445 1.5e-05 0.0306" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="coxa_10"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="1.570796" lower="-1.570796" effort="100" velocity="3"/>
+</joint>
+
+<joint name="femur_joint4" type="revolute">
+  <origin xyz="-0.044983 0.0174 -0.033988" rpy="0 0 0"/>
+  <parent link="coxa_10"/>
+  <child link="femur_10"/>
+  <axis xyz="0.0 -1.0 0.0"/>
+  <limit upper="0.523599" lower="-2.617994" effort="100" velocity="3"/>
+</joint>
+
+<joint name="foot_joint4" type="revolute">
+  <origin xyz="-0.00349 0.0 0.079924" rpy="0 0 0"/>
+  <parent link="femur_10"/>
+  <child link="tibia_9"/>
+  <axis xyz="-0.0 -1.0 -0.0"/>
+  <limit upper="3.054326" lower="-1.570796" effort="100" velocity="3"/>
+</joint>
+
+<joint name="hip_joint5" type="revolute">
+  <origin xyz="-0.05871 0.101718 0.0306" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="coxa_9"/>
+  <axis xyz="0.0 -0.0 1.0"/>
+  <limit upper="1.570796" lower="-1.570796" effort="100" velocity="3"/>
+</joint>
+
+<joint name="femur_joint5" type="revolute">
+  <origin xyz="-0.007423 0.047656 -0.033988" rpy="0 0 0"/>
+  <parent link="coxa_9"/>
+  <child link="femur_9"/>
+  <axis xyz="0.866025 0.5 0.0"/>
+  <limit upper="0.523599" lower="-2.617994" effort="100" velocity="3"/>
+</joint>
+
+<joint name="foot_joint5" type="revolute">
+  <origin xyz="-0.001744 0.003022 0.079924" rpy="0 0 0"/>
+  <parent link="femur_9"/>
+  <child link="tibia_8"/>
+  <axis xyz="0.866025 0.5 0.0"/>
+  <limit upper="3.054326" lower="-0.087266" effort="100" velocity="3"/>
+</joint>
+
+<joint name="hip_joint6" type="revolute">
+  <origin xyz="0.058735 0.101703 0.0306" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="coxa_8"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+  <limit upper="1.570796" lower="-1.570796" effort="100" velocity="3"/>
+</joint>
+
+<joint name="femur_joint6" type="revolute">
+  <origin xyz="0.037561 0.030257 -0.033988" rpy="0 0 0"/>
+  <parent link="coxa_8"/>
+  <child link="femur_8"/>
+  <axis xyz="0.866025 -0.5 -0.0"/>
+  <limit upper="0.523599" lower="-2.617994" effort="100" velocity="3"/>
+</joint>
+
+<joint name="foot_joint6" type="revolute">
+  <origin xyz="0.001744 0.003022 0.079924" rpy="0 0 0"/>
+  <parent link="femur_8"/>
+  <child link="tibia_7"/>
+  <axis xyz="0.866025 -0.5 -0.0"/>
+  <limit upper="3.054326" lower="-0.087266" effort="100" velocity="3"/>
+</joint>
+
+<joint name="lidar_joint" type="fixed">
+  <origin xyz="0.0 0.0 0.026" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="lidar_1"/>
+</joint>
+
+</robot>

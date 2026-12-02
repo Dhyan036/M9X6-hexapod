@@ -1,0 +1,158 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# M9X6 servo angle limits  (servo degrees, 0-180 space, 90 = straight)
+# ─────────────────────────────────────────────────────────────────────────────
+# These are the software "mechanical stops" for every joint. They are:
+#   1. Loaded by pico_serial_bridge on startup  → sent to the Pico firmware as
+#      `cal <ch> min <n>` / `cal <ch> max <n>` so the FIRMWARE enforces them
+#      (even the gait/IK path can never over-travel).
+#   2. Used by the servo GUI to bound every slider + numeric entry.
+#
+# Reference ranges:
+#   URDF:  coxa  ±90°  | femur  -150°..+30°  | tibia  -5°..+175°
+#   Poses: coxa 90     | femur 70..160       | tibia 60..160
+#   Servo space = 90 + joint_angle_deg
+#
+# Calibrated on the Pi 2026-08-09 (legs homed at standing pose, min/max set
+# inside the mechanical binds with a ~5° margin).
+# ─────────────────────────────────────────────────────────────────────────────
+
+defaults:
+  coxa:
+    min: 60
+    max: 120
+  femur:
+    min: 50
+    max: 160
+  tibia:
+    min: 60
+    max: 160
+
+joints:
+- leg: 1
+  joint: coxa
+  min: 35
+  max: 145
+- leg: 1
+  joint: femur
+  min: 45
+  max: 115
+- leg: 1
+  joint: tibia
+  min: 55
+  max: 125
+- leg: 2
+  joint: coxa
+  min: 35
+  max: 145
+- leg: 2
+  joint: femur
+  min: 55
+  max: 145
+- leg: 2
+  joint: tibia
+  min: 45
+  max: 135
+- leg: 3
+  joint: coxa
+  min: 35
+  max: 145
+- leg: 3
+  joint: femur
+  min: 55
+  max: 145
+- leg: 3
+  joint: tibia
+  min: 45
+  max: 135
+- leg: 4
+  joint: coxa
+  min: 35
+  max: 145
+- leg: 4
+  joint: femur
+  min: 55
+  max: 145
+- leg: 4
+  joint: tibia
+  min: 45
+  max: 135
+- leg: 5
+  joint: coxa
+  min: 35
+  max: 145
+- leg: 5
+  joint: femur
+  min: 55
+  max: 145
+- leg: 5
+  joint: tibia
+  min: 45
+  max: 135
+- leg: 6
+  joint: coxa
+  min: 36
+  max: 146
+- leg: 6
+  joint: femur
+  min: 55
+  max: 145
+- leg: 6
+  joint: tibia
+  min: 45
+  max: 135
+
+offsets:
+- leg: 1
+  joint: coxa
+  offset: -4
+- leg: 1
+  joint: femur
+  offset: 0
+- leg: 1
+  joint: tibia
+  offset: -20
+- leg: 2
+  joint: coxa
+  offset: 1
+- leg: 2
+  joint: femur
+  offset: -20
+- leg: 2
+  joint: tibia
+  offset: -30
+- leg: 3
+  joint: coxa
+  offset: 2
+- leg: 3
+  joint: femur
+  offset: -10
+- leg: 3
+  joint: tibia
+  offset: -30
+- leg: 4
+  joint: coxa
+  offset: 9
+- leg: 4
+  joint: femur
+  offset: -10
+- leg: 4
+  joint: tibia
+  offset: -10
+- leg: 5
+  joint: coxa
+  offset: 5
+- leg: 5
+  joint: femur
+  offset: -3
+- leg: 5
+  joint: tibia
+  offset: 0
+- leg: 6
+  joint: coxa
+  offset: 10
+- leg: 6
+  joint: femur
+  offset: 20
+- leg: 6
+  joint: tibia
+  offset: 20

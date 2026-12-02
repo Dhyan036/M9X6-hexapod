@@ -1,0 +1,274 @@
+<?xml version="1.0" ?>
+<robot name="M9X6" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    M9X6.gazebo
+    ===========
+    Gazebo-specific properties for the M9X6 hexapod.
+    
+    IMPORTANT: PID gains must be INSIDE each JointPositionController plugin
+    as <p_gain>/<i_gain>/<d_gain>, NOT at the link level as <kp>/<kd>/<ki>.
+    The link-level tags set contact stiffness/damping (different from controller PID).
+  -->
+
+  <!-- ── Link materials, friction, contact params ──────────────────── -->
+
+  <gazebo reference="base_link">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <mu1>3.0</mu1>
+    <mu2>3.0</mu2>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+
+  <!-- Coxa links -->
+  <gazebo reference="coxa_1">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="coxa_12">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="coxa_11">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="coxa_10">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="coxa_9">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="coxa_8">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+
+  <!-- Femur links -->
+  <gazebo reference="femur_1">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="femur_12">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="femur_11">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="femur_10">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="femur_9">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+  <gazebo reference="femur_8">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+  </gazebo>
+
+  <!-- Tibia links — high friction feet for ground grip -->
+  <gazebo reference="tibia_1">
+    <self_collide>0</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <mu1>50.0</mu1>
+    <mu2>50.0</mu2>
+    <kp>50000</kp>
+    <kd>500</kd>
+  </gazebo>
+  <gazebo reference="tibia_11">
+    <self_collide>0</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <mu1>50.0</mu1>
+    <mu2>50.0</mu2>
+    <kp>50000</kp>
+    <kd>500</kd>
+  </gazebo>
+  <gazebo reference="tibia_10">
+    <self_collide>0</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <mu1>50.0</mu1>
+    <mu2>50.0</mu2>
+    <kp>50000</kp>
+    <kd>500</kd>
+  </gazebo>
+  <gazebo reference="tibia_9">
+    <self_collide>0</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <mu1>50.0</mu1>
+    <mu2>50.0</mu2>
+    <kp>50000</kp>
+    <kd>500</kd>
+  </gazebo>
+  <gazebo reference="tibia_8">
+    <self_collide>0</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <mu1>50.0</mu1>
+    <mu2>50.0</mu2>
+    <kp>50000</kp>
+    <kd>500</kd>
+  </gazebo>
+  <gazebo reference="tibia_7">
+    <self_collide>0</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <mu1>50.0</mu1>
+    <mu2>50.0</mu2>
+    <kp>50000</kp>
+    <kd>500</kd>
+  </gazebo>
+
+  <!-- Lidar -->
+  <gazebo reference="lidar_1">
+    <self_collide>0</self_collide>
+    <material>Gazebo/Silver</material>
+    <kp>10000</kp>
+    <kd>100</kd>
+    <!-- Simulated 2D laser scanner mounted on lidar_1.
+         MUST be type="gpu_lidar": gz-sim 8 refuses the CPU "lidar" type
+         ("Sensor type LIDAR not supported yet") and silently drops the
+         sensor, so /scan never publishes. gz_frame_id sets the header
+         frame_id to the URDF frame so SLAM can look up lidar_1 in TF
+         (a plain <frame_id> tag is ignored by gz-sim).
+         Also needs gz-sim-sensors-system in the world — see
+         worlds/mapping_room.sdf. -->
+    <sensor name="lidar_sensor" type="gpu_lidar">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <gz_frame_id>lidar_1</gz_frame_id>
+      <!-- Scan plane 20 mm above the lidar_1 origin (= 46 mm above
+           base_link, i.e. inside the lidar housing). At the link origin the
+           plane sliced through the chassis and the coxa mounts, so the
+           scanner reported the robot itself as a ring of obstacles at
+           0.15 m that rotated with the robot and wrecked the SLAM map. -->
+      <pose>0 0 0.02 0 0 0</pose>
+      <topic>/scan</topic>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265359</min_angle>
+            <max_angle>3.14159265359</max_angle>
+          </horizontal>
+        </scan>
+        <!-- min 0.30 m: hides the robot from its own scanner. The hip
+             housings reach ~0.26 m radius and are the highest parts of the
+             legs, so anything closer than 0.30 m is self-return. Without
+             this the map fills with phantom walls that turn with the robot. -->
+        <range>
+          <min>0.30</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+    </sensor>
+  </gazebo>
+
+  <!-- Ground-truth odometry and odom -> base_link TF for SLAM. -->
+  <gazebo>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <dimensions>2</dimensions>
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_topic>/model/M9X6/odometry</odom_topic>
+      <tf_topic>/model/M9X6/pose</tf_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+  <!-- ── Joint State Publisher ──────────────────────────────────────── -->
+  <!-- Publishes all joint positions/velocities/efforts from Gazebo Sim -->
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+    </plugin>
+  </gazebo>
+
+  <!-- ── Joint Position Controllers ────────────────────────────────── -->
+  <!-- Each plugin subscribes to /M9X6/<joint>/cmd_pos (gz.msgs.Double).
+       The ros_gz_bridge forwards ROS std_msgs/Float64 to these topics.
+       PID gains are set INSIDE each plugin for proper position control. -->
+
+  <xacro:macro name="gz_joint_pos_ctrl" params="name p i d init_pos:=0.0">
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>${name}</joint_name>
+        <topic>/M9X6/${name}/cmd_pos</topic>
+        <p_gain>${p}</p_gain>
+        <i_gain>${i}</i_gain>
+        <d_gain>${d}</d_gain>
+        <i_max>0</i_max>
+        <i_min>0</i_min>
+        <cmd_max>30</cmd_max>
+        <cmd_min>-30</cmd_min>
+        <initial_position>${init_pos}</initial_position>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- Leg 1 -->
+  <xacro:gz_joint_pos_ctrl name="hip_joint1"   p="60" i="0" d="1.2" init_pos="0.0"/>
+  <xacro:gz_joint_pos_ctrl name="femur_joint1" p="60" i="0" d="1.2" init_pos="-0.872665"/>
+  <xacro:gz_joint_pos_ctrl name="foot_joint1"  p="60" i="0" d="1.2" init_pos="0.698132"/>
+
+  <!-- Leg 2 -->
+  <xacro:gz_joint_pos_ctrl name="hip_joint2"   p="60" i="0" d="1.2" init_pos="0.0"/>
+  <xacro:gz_joint_pos_ctrl name="femur_joint2" p="60" i="0" d="1.2" init_pos="-0.872665"/>
+  <xacro:gz_joint_pos_ctrl name="foot_joint2"  p="60" i="0" d="1.2" init_pos="0.698132"/>
+
+  <!-- Leg 3 -->
+  <xacro:gz_joint_pos_ctrl name="hip_joint3"   p="60" i="0" d="1.2" init_pos="0.0"/>
+  <xacro:gz_joint_pos_ctrl name="femur_joint3" p="60" i="0" d="1.2" init_pos="-0.872665"/>
+  <xacro:gz_joint_pos_ctrl name="foot_joint3"  p="60" i="0" d="1.2" init_pos="0.698132"/>
+
+  <!-- Leg 4 -->
+  <xacro:gz_joint_pos_ctrl name="hip_joint4"   p="60" i="0" d="1.2" init_pos="0.0"/>
+  <xacro:gz_joint_pos_ctrl name="femur_joint4" p="60" i="0" d="1.2" init_pos="0.872665"/>
+  <xacro:gz_joint_pos_ctrl name="foot_joint4"  p="60" i="0" d="1.2" init_pos="-0.698132"/>
+
+  <!-- Leg 5 -->
+  <xacro:gz_joint_pos_ctrl name="hip_joint5"   p="60" i="0" d="1.2" init_pos="0.0"/>
+  <xacro:gz_joint_pos_ctrl name="femur_joint5" p="60" i="0" d="1.2" init_pos="-0.872665"/>
+  <xacro:gz_joint_pos_ctrl name="foot_joint5"  p="60" i="0" d="1.2" init_pos="0.698132"/>
+
+  <!-- Leg 6 -->
+  <xacro:gz_joint_pos_ctrl name="hip_joint6"   p="60" i="0" d="1.2" init_pos="0.0"/>
+  <xacro:gz_joint_pos_ctrl name="femur_joint6" p="60" i="0" d="1.2" init_pos="-0.872665"/>
+  <xacro:gz_joint_pos_ctrl name="foot_joint6"  p="60" i="0" d="1.2" init_pos="0.698132"/>
+
+</robot>

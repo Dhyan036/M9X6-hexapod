@@ -1,0 +1,166 @@
+<robot name="M9X6" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    M9X6.ros2control
+    =================
+    ROS 2 Control hardware interface definition for the M9X6 hexapod.
+
+    Defines 18 joints (6 legs × 3 joints each) controlled through
+    the custom PicoSerialBridgeHardware SystemInterface.
+
+    This is used by the pico_serial_bridge node to manage joint state
+    reading/writing through the USB UART connection to the Pico RP2040.
+
+    For simulation, the same URDF is loaded in Gazebo using the
+    JointPositionController plugins defined in M9X6.gazebo instead.
+  -->
+
+  <ros2_control name="M9X6Hardware" type="system">
+
+    <hardware>
+      <plugin>M9X6_hardware/PicoSerialBridgeHardware</plugin>
+      <param name="port">/dev/ttyACM0</param>
+      <param name="baudrate">115200</param>
+    </hardware>
+
+    <!-- Leg 1 -->
+    <joint name="hip_joint1">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="femur_joint1">
+      <command_interface name="position">
+        <param name="min">-2.617994</param>
+        <param name="max">0.523599</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="foot_joint1">
+      <command_interface name="position">
+        <param name="min">-0.087266</param>
+        <param name="max">3.054326</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+
+    <!-- Leg 2 -->
+    <joint name="hip_joint2">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="femur_joint2">
+      <command_interface name="position">
+        <param name="min">-2.617994</param>
+        <param name="max">0.523599</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="foot_joint2">
+      <command_interface name="position">
+        <param name="min">-0.087266</param>
+        <param name="max">3.054326</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+
+    <!-- Leg 3 -->
+    <joint name="hip_joint3">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="femur_joint3">
+      <command_interface name="position">
+        <param name="min">-2.617994</param>
+        <param name="max">0.523599</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="foot_joint3">
+      <command_interface name="position">
+        <param name="min">-0.087266</param>
+        <param name="max">3.054326</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+
+    <!-- Leg 4 -->
+    <joint name="hip_joint4">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="femur_joint4">
+      <command_interface name="position">
+        <param name="min">-2.617994</param>
+        <param name="max">0.523599</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="foot_joint4">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">3.054326</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+
+    <!-- Leg 5 -->
+    <joint name="hip_joint5">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="femur_joint5">
+      <command_interface name="position">
+        <param name="min">-2.617994</param>
+        <param name="max">0.523599</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="foot_joint5">
+      <command_interface name="position">
+        <param name="min">-0.087266</param>
+        <param name="max">3.054326</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+
+    <!-- Leg 6 -->
+    <joint name="hip_joint6">
+      <command_interface name="position">
+        <param name="min">-1.570796</param>
+        <param name="max">1.570796</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="femur_joint6">
+      <command_interface name="position">
+        <param name="min">-2.617994</param>
+        <param name="max">0.523599</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+    <joint name="foot_joint6">
+      <command_interface name="position">
+        <param name="min">-0.087266</param>
+        <param name="max">3.054326</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+
+  </ros2_control>
+
+</robot>
